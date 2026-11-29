@@ -1072,6 +1072,7 @@ vim.pack.add {
 require('yazi').setup {
   open_for_directories = true,
   floating_window_scaling_factor = 0.7,
+  yazi_floating_window_border = "double"
 }
 
 vim.g.loaded_netrwPlugin = 1
@@ -1153,15 +1154,15 @@ vim.pack.add {
   },
 }
 
-require("obsidian").setup {
-  legacy_commands = false, -- this will be removed in 4.0.0
-  workspaces = {
-    {
-      name = "All Things Life V2",
-      path = "C:/Akarsh/workspace/All Things Life v2",
-    },
-  },
-}
+-- require("obsidian").setup {
+--   legacy_commands = false, -- this will be removed in 4.0.0
+--   workspaces = {
+--     {
+--       name = "All Things Life V2",
+--       path = "C:/Akarsh/workspace/All Things Life v2",
+--     },
+--   },
+-- }
 
 vim.pack.add {
   {
@@ -1247,3 +1248,19 @@ vim.api.nvim_set_hl(0, "IlluminatedWordRead", {
 vim.api.nvim_set_hl(0, "IlluminatedWordWrite", {
   bg = "#3b4252",
 })
+
+
+-- nvim scrollview
+vim.pack.add { gh 'dstein64/nvim-scrollview' }
+vim.api.nvim_set_hl(0, 'ScrollView', { bg = '#3b4252' })
+vim.api.nvim_set_hl(0, 'ScrollViewHover', { bg = '#596578' })
+
+
+-- indent blankline
+vim.pack.add({ gh "lukas-reineke/indent-blankline.nvim" })
+require("ibl").setup()
+
+
+-- nvim neoclip
+vim.pack.add({gh "AckslD/nvim-neoclip.lua" })
+require('neoclip').setup()
