@@ -1121,7 +1121,6 @@ vim.keymap.set('n', '<leader>gd', function()
   end
 end, { desc = 'Toggle Git [D]iffview' })
 vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<cr>', { desc = 'Git [H]istory (Current File)' })
-vim.keymap.set('n', '<leader>gq', '<cmd>DiffviewClose<cr>', { desc = '[Q]uit Git Diffview' })
 
 
 
