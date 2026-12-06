@@ -384,6 +384,7 @@ do
     spec = {
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
+      { '<leader>a', group = 'Avante', mode = { 'n', 'v' } },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
@@ -1206,6 +1207,9 @@ require('neoclip').setup()
 -- | Add all open file buffers | `Space a B` |
 -- | Pick another file | `@` in **Selected Files** |
 -- | Edit or retry a previous prompt | `e` or `r` with the cursor on that prompt in the chat history |
+-- | Expand an edit diff | `Shift+Tab` on the edit in the sidebar (`r` focuses it from the approval popup) |
+-- | Approve or reject a pending request | `y` or `n` in the approval popup |
+-- | Stop the current request | `Space a g` in normal mode or in the prompt, or `:AvanteStop` |
 
 -- avante
 vim.api.nvim_create_autocmd(
@@ -1237,14 +1241,26 @@ vim.pack.add({
 -- Config customizations
 require("avante").setup({
   provider = "codex",
+  acp_providers = {
+    codex = {
+      env = {
+        INITIAL_AGENT_MODE = "read-only", -- Ask for approval before writing files.
+      },
+    },
+  },
   mappings = {
+    stop = "<leader>ag",
     submit = {
       insert = "<CR>",
     },
   },
   behaviour = {
+    enable_fastapply = false,
     auto_suggestions = false,
-    show_token_usage = true
+    auto_approve_tool_permissions = false,
+    confirmation_ui_style = "popup",
+    show_token_usage = true,
+    auto_add_current_file = false
   },
 })
 
@@ -1252,7 +1268,7 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'AvanteInput',
   callback = function(event)
     vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
-    vim.keymap.set({ 'n', 'i' }, '<Esc><Esc>', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
+    vim.keymap.set('i', '<leader>ag', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
   end,
 })
 
