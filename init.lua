@@ -1189,11 +1189,6 @@ vim.api.nvim_set_hl(0, 'ScrollView', { bg = '#3b4252' })
 vim.api.nvim_set_hl(0, 'ScrollViewHover', { bg = '#596578' })
 
 
--- indent blankline
-vim.pack.add({ gh "lukas-reineke/indent-blankline.nvim" })
-require("ibl").setup()
-
-
 -- nvim neoclip
 vim.pack.add({gh "AckslD/nvim-neoclip.lua" })
 require('neoclip').setup()

@@ -301,3 +301,12 @@
 -- vim.keymap.set({ "n", "t", "i", "x" }, "<C-.>", function()
 --   require("sidekick.cli").focus()
 -- end, { desc = "Focus Sidekick" })
+--
+--
+-- indent blankline
+-- vim.pack.add({ gh "lukas-reineke/indent-blankline.nvim" })
+-- require("ibl").setup {
+--   scope = { show_start = false, show_end = false },
+-- }
+
+
