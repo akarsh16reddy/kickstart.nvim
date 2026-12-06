@@ -308,5 +308,84 @@
 -- require("ibl").setup {
 --   scope = { show_start = false, show_end = false },
 -- }
+--
+-- Avante Cheat Sheet
+-- | Action | Shortcut |
+-- |---|---|
+-- | Toggle the sidebar | `Space a t` |
+-- | Switch focus between your file and Avante | `Space a f` |
+-- | Start a new chat | `Space a n` |
+-- | Open chat history | `Space a h` |
+-- | Send a prompt | `Enter` in the prompt |
+-- | Insert a newline | `Shift+Enter` in the prompt |
+-- | Add the current buffer | `Space a c` from the file buffer, with Avante open |
+-- | Add all open file buffers | `Space a B` |
+-- | Pick another file | `@` in **Selected Files** |
+-- | Edit or retry a previous prompt | `e` or `r` with the cursor on that prompt in the chat history |
+-- | Expand an edit diff | `Shift+Tab` on the edit in the sidebar (`r` focuses it from the approval popup) |
+-- | Approve or reject a pending request | `y` or `n` in the approval popup |
+-- | Stop the current request | `Space a g` in normal mode or in the prompt, or `:AvanteStop` |
 
-
+-- avante
+-- vim.api.nvim_create_autocmd(
+--   'PackChanged',
+--   {
+--     callback = function(ev)
+--       local name, kind = ev.data.spec.name, ev.data.kind
+--       if name == 'avante.nvim' and (kind == 'install' or kind == 'update') then
+--         -- compile avante rust libraries yourself
+--         vim.system({ 'make' }, { cwd = ev.data.path }):wait()
+--         -- or restart neovim and call `:AvanteBuild` to download prebuilt libraries
+--       end
+--     end
+--   }
+-- )
+--
+-- vim.pack.add({
+--   {
+--     src='https://github.com/avante-corp/avante.nvim',
+--     version='v0.5.0'  -- use the latest tagged rele-x-release-please-version
+--   },
+--
+--   -- Deps
+--   'https://github.com/MunifTanjim/nui.nvim',
+--   'https://github.com/ColinKennedy/mega.logging',
+--   'https://github.com/ColinKennedy/mega.cmdparse',
+-- })
+--
+-- -- Config customizations
+-- require("avante").setup({
+--   provider = "codex",
+--   acp_providers = {
+--     codex = {
+--       env = {
+--         INITIAL_AGENT_MODE = "read-only", -- Ask for approval before writing files.
+--       },
+--     },
+--   },
+--   mappings = {
+--     stop = "<leader>ag",
+--     submit = {
+--       insert = "<CR>",
+--     },
+--   },
+--   behaviour = {
+--     enable_fastapply = false,
+--     auto_suggestions = false,
+--     auto_approve_tool_permissions = false,
+--     confirmation_ui_style = "popup",
+--     show_token_usage = true,
+--     auto_add_current_file = false
+--   },
+-- })
+--
+-- vim.api.nvim_create_autocmd('FileType', {
+--   pattern = 'AvanteInput',
+--   callback = function(event)
+--     vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
+--     vim.keymap.set('i', '<leader>ag', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
+--   end,
+-- })
+--
+-- -- views can only be fully collapsed with the global statusline
+-- vim.opt.laststatus = 3

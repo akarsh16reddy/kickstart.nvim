@@ -1130,6 +1130,9 @@ vim.pack.add({
     -- 'https://github.com/nvim-tree/nvim-web-devicons', -- if you prefer nvim-web-devicons
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
 })
+require('render-markdown').setup {
+  file_types = { 'markdown', 'codecompanion' },
+}
 
 vim.keymap.set("n", "<leader>mr", function()
     require("render-markdown").toggle()
@@ -1193,6 +1196,7 @@ vim.api.nvim_set_hl(0, 'ScrollViewHover', { bg = '#596578' })
 -- nvim neoclip
 vim.pack.add({gh "AckslD/nvim-neoclip.lua" })
 require('neoclip').setup()
+vim.keymap.set('n', '<leader>p', '<cmd>Telescope neoclip<CR>', { desc = 'Paste from yank history' })
 
 -- CodeCompanion reuses the ChatGPT session from `codex login` through codex-acp.
 -- Keep v19.27.0 pinned while it needs patches/codecompanion-acp-resume.patch.
@@ -1221,89 +1225,52 @@ require('codecompanion').setup {
     },
   },
   interactions = {
-    chat = { adapter = 'codex' },
+    chat = {
+      adapter = 'codex',
+      slash_commands = {
+        resume = { keymaps = { modes = { n = '<leader>as' } } },
+      },
+    },
   },
 }
+do
+  local progress = require('fidget.progress').handle
+  local requests = {}
+  local group = vim.api.nvim_create_augroup('CodeCompanionProgress', { clear = true })
+
+  vim.api.nvim_create_autocmd('User', {
+    group = group,
+    pattern = 'CodeCompanionRequestStarted',
+    callback = function(event)
+      local request = event.data
+      if request.interaction == 'chat' and request.adapter.name == 'codex' then
+        requests[request.id] = progress.create {
+          title = 'Working…',
+          lsp_client = { name = 'Codex' },
+        }
+      end
+    end,
+  })
+
+  vim.api.nvim_create_autocmd('User', {
+    group = group,
+    pattern = 'CodeCompanionRequestFinished',
+    callback = function(event)
+      local request = event.data
+      local handle = requests[request.id]
+      if handle then
+        local titles = { success = 'Done', cancelled = 'Cancelled', error = 'Failed' }
+        handle:report { title = titles[request.status] or 'Stopped' }
+        handle:finish()
+        requests[request.id] = nil
+      end
+    end,
+  })
+end
+
 vim.keymap.set({ 'n', 'x' }, '<leader>at', '<cmd>CodeCompanionChat Toggle<CR>', { desc = 'Toggle Codex chat' })
-vim.keymap.set('x', '<leader>ac', '<cmd>CodeCompanionChat Add<CR>', { desc = 'Add selection to Codex chat' })
+vim.keymap.set({ 'n', 'x' },  '<leader>ac', '<cmd>CodeCompanionChat Add<CR>', { desc = 'Add selection to Codex chat' })
+vim.keymap.set({ 'n', 'x' }, '<leader>ar', '<cmd>CodeCompanionCodeReview<CR>', { desc = 'Review AI changes' })
+vim.keymap.set({ 'n', 'x' }, '<leader>af', '<cmd>CodeCompanionChat Changes<CR>', { desc = 'List files changed by AI' })
+vim.keymap.set({ 'n', 'x' }, '<leader>ap', '<cmd>CodeCompanionActions<CR>', { desc = 'Open CodeCompanion action palette' })
 
--- Avante Cheat Sheet
--- | Action | Shortcut |
--- |---|---|
--- | Toggle the sidebar | `Space a t` |
--- | Switch focus between your file and Avante | `Space a f` |
--- | Start a new chat | `Space a n` |
--- | Open chat history | `Space a h` |
--- | Send a prompt | `Enter` in the prompt |
--- | Insert a newline | `Shift+Enter` in the prompt |
--- | Add the current buffer | `Space a c` from the file buffer, with Avante open |
--- | Add all open file buffers | `Space a B` |
--- | Pick another file | `@` in **Selected Files** |
--- | Edit or retry a previous prompt | `e` or `r` with the cursor on that prompt in the chat history |
--- | Expand an edit diff | `Shift+Tab` on the edit in the sidebar (`r` focuses it from the approval popup) |
--- | Approve or reject a pending request | `y` or `n` in the approval popup |
--- | Stop the current request | `Space a g` in normal mode or in the prompt, or `:AvanteStop` |
-
--- avante
--- vim.api.nvim_create_autocmd(
---   'PackChanged',
---   {
---     callback = function(ev)
---       local name, kind = ev.data.spec.name, ev.data.kind
---       if name == 'avante.nvim' and (kind == 'install' or kind == 'update') then
---         -- compile avante rust libraries yourself
---         vim.system({ 'make' }, { cwd = ev.data.path }):wait()
---         -- or restart neovim and call `:AvanteBuild` to download prebuilt libraries
---       end
---     end
---   }
--- )
---
--- vim.pack.add({
---   {
---     src='https://github.com/avante-corp/avante.nvim',
---     version='v0.5.0'  -- use the latest tagged releases x-release-please-version
---   },
---
---   -- Deps
---   'https://github.com/MunifTanjim/nui.nvim',
---   'https://github.com/ColinKennedy/mega.logging',
---   'https://github.com/ColinKennedy/mega.cmdparse',
--- })
---
--- -- Config customizations
--- require("avante").setup({
---   provider = "codex",
---   acp_providers = {
---     codex = {
---       env = {
---         INITIAL_AGENT_MODE = "read-only", -- Ask for approval before writing files.
---       },
---     },
---   },
---   mappings = {
---     stop = "<leader>ag",
---     submit = {
---       insert = "<CR>",
---     },
---   },
---   behaviour = {
---     enable_fastapply = false,
---     auto_suggestions = false,
---     auto_approve_tool_permissions = false,
---     confirmation_ui_style = "popup",
---     show_token_usage = true,
---     auto_add_current_file = false
---   },
--- })
---
--- vim.api.nvim_create_autocmd('FileType', {
---   pattern = 'AvanteInput',
---   callback = function(event)
---     vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
---     vim.keymap.set('i', '<leader>ag', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
---   end,
--- })
---
--- -- views can only be fully collapsed with the global statusline
--- vim.opt.laststatus = 3
