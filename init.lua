@@ -1158,67 +1158,6 @@ vim.pack.add {
 --   },
 -- }
 
-vim.pack.add {
-  {
-    src = "https://github.com/folke/sidekick.nvim",
-  },
-}
-
-require("sidekick").setup {
-  nes = {
-    enabled = false,
-  },
-
-  cli = {
-    mux = {
-      backend = "zellij",
-      enabled = false,
-    },
-  },
-}
-
--- Toggle current AI CLI
-vim.keymap.set("n", "<leader>aa", function()
-  require("sidekick.cli").toggle()
-end, { desc = "Sidekick Toggle CLI" })
-
--- Select Codex / Claude / Gemini / etc.
-vim.keymap.set("n", "<leader>as", function()
-  require("sidekick.cli").select {
-    filter = { installed = true },
-  }
-end, { desc = "Select AI CLI" })
-
--- Close/detach CLI session
-vim.keymap.set("n", "<leader>ad", function()
-  require("sidekick.cli").close()
-end, { desc = "Detach AI CLI" })
-
--- Send context under cursor
-vim.keymap.set({ "n", "x" }, "<leader>at", function()
-  require("sidekick.cli").send { msg = "{this}" }
-end, { desc = "Send This to AI" })
-
--- Send entire current file
-vim.keymap.set("n", "<leader>af", function()
-  require("sidekick.cli").send { msg = "{file}" }
-end, { desc = "Send File to AI" })
-
--- Send visual selection
-vim.keymap.set("x", "<leader>av", function()
-  require("sidekick.cli").send { msg = "{selection}" }
-end, { desc = "Send Selection to AI" })
-
--- Select one of Sidekick's prompts
-vim.keymap.set({ "n", "x" }, "<leader>ap", function()
-  require("sidekick.cli").prompt()
-end, { desc = "Select AI Prompt" })
-
--- Focus the Sidekick terminal
-vim.keymap.set({ "n", "t", "i", "x" }, "<C-.>", function()
-  require("sidekick.cli").focus()
-end, { desc = "Focus Sidekick" })
-
 vim.pack.add { 'https://github.com/chentoast/marks.nvim' }
 require('marks').setup {
   default_mappings = false,
@@ -1258,3 +1197,74 @@ require("ibl").setup()
 -- nvim neoclip
 vim.pack.add({gh "AckslD/nvim-neoclip.lua" })
 require('neoclip').setup()
+
+-- Avante Cheat Sheet
+-- | Action | Shortcut |
+-- |---|---|
+-- | Toggle the sidebar | `Space a t` |
+-- | Switch focus between your file and Avante | `Space a f` |
+-- | Start a new chat | `Space a n` |
+-- | Open chat history | `Space a h` |
+-- | Send a prompt | `Enter` in the prompt |
+-- | Insert a newline | `Shift+Enter` in the prompt |
+-- | Add the current buffer | `Space a c` from the file buffer, with Avante open |
+-- | Add all open file buffers | `Space a B` |
+-- | Pick another file | `@` in **Selected Files** |
+-- | Edit or retry a previous prompt | `e` or `r` with the cursor on that prompt in the chat history |
+
+-- avante
+vim.api.nvim_create_autocmd(
+  'PackChanged',
+  {
+    callback = function(ev)
+      local name, kind = ev.data.spec.name, ev.data.kind
+      if name == 'avante.nvim' and (kind == 'install' or kind == 'update') then
+        -- compile avante rust libraries yourself
+        vim.system({ 'make' }, { cwd = ev.data.path }):wait()
+        -- or restart neovim and call `:AvanteBuild` to download prebuilt libraries
+      end
+    end
+  }
+)
+
+vim.pack.add({
+  {
+    src='https://github.com/avante-corp/avante.nvim',
+    version='v0.5.0'  -- use the latest tagged releases x-release-please-version
+  },
+
+  -- Deps
+  'https://github.com/MunifTanjim/nui.nvim',
+  'https://github.com/ColinKennedy/mega.logging',
+  'https://github.com/ColinKennedy/mega.cmdparse',
+
+  -- Optional deps
+  'https://github.com/hrsh7th/nvim-cmp',
+  'https://github.com/HakonHarnes/img-clip.nvim',
+  'https://github.com/folke/snacks.nvim', -- for modern input UI
+})
+
+-- Config customizations
+require("avante").setup({
+  provider = "codex",
+  mappings = {
+    submit = {
+      insert = "<CR>",
+    },
+  },
+  behaviour = {
+    auto_suggestions = false,
+    show_token_usage = true
+  },
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'AvanteInput',
+  callback = function(event)
+    vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
+    vim.keymap.set({ 'n', 'i' }, '<Esc><Esc>', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
+  end,
+})
+
+-- views can only be fully collapsed with the global statusline
+vim.opt.laststatus = 3
