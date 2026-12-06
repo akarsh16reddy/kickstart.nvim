@@ -1049,7 +1049,7 @@ do
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
   require 'kickstart.plugins.autopairs'
-  -- require 'kickstart.plugins.neo-tree'
+  require 'kickstart.plugins.neo-tree'
   -- require 'kickstart.plugins.gitsigns' -- adds gitsigns recommended keymaps
 
   -- NOTE: You can add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
@@ -1065,38 +1065,6 @@ vim.keymap.set('n', 'j', 'gj')
 vim.keymap.set('n', 'k', 'gk')
 vim.g.netrw_keepdir = 0
 
-vim.pack.add {
-  'https://github.com/mikavilpas/yazi.nvim',
-}
-
-require('yazi').setup {
-  open_for_directories = true,
-  floating_window_scaling_factor = 0.7,
-  yazi_floating_window_border = "double"
-}
-
-vim.g.loaded_netrwPlugin = 1
-
- vim.keymap.set(
-  'n',
-  '<leader>E',
-  '<Cmd>Yazi cwd<CR>',
-  { desc = 'Explorer in working directory' }
-)
-
-vim.keymap.set(
-  { 'n', 'v' },
-  '<leader>e',
-  '<Cmd>Yazi<CR>',
-  { desc = '[E]xplorer' }
-)
-
-vim.keymap.set(
-  'n',
-  '<leader>ey',
-  '<Cmd>Yazi toggle<CR>',
-  { desc = 'Resume Yazi session' }
-)
 -- ============================================================
 -- NEOGIT & DIFFVIEW SETUP
 -- ============================================================
