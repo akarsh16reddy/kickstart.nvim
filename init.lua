@@ -1089,10 +1089,56 @@ require('neogit').setup {
   },
 }
 
--- 4. Set your keymap to open the UI
-vim.keymap.set('n', '<leader>gg', '<cmd>Neogit<cr>', { desc = 'Show Neo[G]it UI' })
+local function open_gitui(cwd)
+  if vim.fn.executable 'gitui' == 0 then
+    vim.notify('gitui is missing from PATH', vim.log.levels.ERROR)
+    return
+  end
+
+  local width = math.floor(vim.o.columns * 0.9)
+  local height = math.floor(vim.o.lines * 0.85)
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].bufhidden = 'wipe'
+  local win = vim.api.nvim_open_win(buf, true, {
+    relative = 'editor',
+    row = math.floor((vim.o.lines - height) / 2),
+    col = math.floor((vim.o.columns - width) / 2),
+    width = width,
+    height = height,
+    border = 'rounded',
+    title = ' GitUI ',
+    title_pos = 'center',
+    style = 'minimal',
+  })
+
+  vim.fn.jobstart({ 'gitui' }, {
+    cwd = cwd,
+    term = true,
+    on_exit = function(_, code)
+      if code == 0 and vim.api.nvim_win_is_valid(win) then
+        vim.api.nvim_win_close(win, true)
+      end
+    end,
+  })
+  vim.cmd.startinsert()
+end
+
+vim.keymap.set('n', '<leader>gg', function()
+  open_gitui(vim.fs.root(0, '.git') or vim.fn.getcwd())
+end, { desc = 'GitUI (Git Root)' })
+vim.keymap.set('n', '<leader>gG', function()
+  open_gitui(vim.fn.getcwd())
+end, { desc = 'GitUI (Current Directory)' })
+vim.keymap.set('n', '<leader>gn', '<cmd>Neogit<cr>', { desc = 'Show Neogit UI' })
+
 -- Diffview keymaps
-vim.keymap.set('n', '<leader>gd', '<cmd>DiffviewOpen<cr>', { desc = 'Open Git [D]iffview' })
+vim.keymap.set('n', '<leader>gd', function()
+  if require('diffview.lib').get_current_view() then
+    vim.cmd.DiffviewClose()
+  else
+    vim.cmd.DiffviewOpen()
+  end
+end, { desc = 'Toggle Git [D]iffview' })
 vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<cr>', { desc = 'Git [H]istory (Current File)' })
 vim.keymap.set('n', '<leader>gq', '<cmd>DiffviewClose<cr>', { desc = '[Q]uit Git Diffview' })
 
