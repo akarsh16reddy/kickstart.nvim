@@ -218,3 +218,24 @@
 --   '<Cmd>Yazi toggle<CR>',
 --   { desc = 'Resume Yazi session' }
 -- )
+
+
+-- Neogit
+-- -- 1. Download the plugins
+-- vim.pack.add {
+--   'https://github.com/NeogitOrg/neogit',
+--   -- Note: Neogit requires plenary.nvim, but you already have it
+--   -- installed via your neo-tree and telescope dependencies.
+-- }
+--
+-- -- 3. Initialize Neogit and wire it up to your existing tools
+-- require('neogit').setup {
+--   integrations = {
+--     -- This tells Neogit to use Telescope for finding branches/commits
+--     telescope = true,
+--     -- This tells Neogit to use Diffview for viewing file changes
+--     diffview = true,
+--   },
+-- }
+--
+-- vim.keymap.set('n', '<leader>gn', '<cmd>Neogit<cr>', { desc = 'Show Neogit UI' })

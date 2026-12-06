@@ -1066,28 +1066,10 @@ vim.keymap.set('n', 'k', 'gk')
 vim.g.netrw_keepdir = 0
 
 -- ============================================================
--- NEOGIT & DIFFVIEW SETUP
+-- GITUI & DIFFVIEW SETUP
 -- ============================================================
--- 1. Download the plugins
-vim.pack.add {
-  'https://github.com/sindrets/diffview.nvim',
-  'https://github.com/NeogitOrg/neogit',
-  -- Note: Neogit requires plenary.nvim, but you already have it
-  -- installed via your neo-tree and telescope dependencies.
-}
-
--- 2. Initialize Diffview (optional, but highly recommended for side-by-side diffs)
+vim.pack.add { 'https://github.com/sindrets/diffview.nvim' }
 require('diffview').setup {}
-
--- 3. Initialize Neogit and wire it up to your existing tools
-require('neogit').setup {
-  integrations = {
-    -- This tells Neogit to use Telescope for finding branches/commits
-    telescope = true,
-    -- This tells Neogit to use Diffview for viewing file changes
-    diffview = true,
-  },
-}
 
 local function open_gitui(cwd)
   if vim.fn.executable 'gitui' == 0 then
@@ -1129,7 +1111,6 @@ end, { desc = 'GitUI (Git Root)' })
 vim.keymap.set('n', '<leader>gG', function()
   open_gitui(vim.fn.getcwd())
 end, { desc = 'GitUI (Current Directory)' })
-vim.keymap.set('n', '<leader>gn', '<cmd>Neogit<cr>', { desc = 'Show Neogit UI' })
 
 -- Diffview keymaps
 vim.keymap.set('n', '<leader>gd', function()
