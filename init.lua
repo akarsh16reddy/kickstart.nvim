@@ -1232,11 +1232,6 @@ vim.pack.add({
   'https://github.com/MunifTanjim/nui.nvim',
   'https://github.com/ColinKennedy/mega.logging',
   'https://github.com/ColinKennedy/mega.cmdparse',
-
-  -- Optional deps
-  'https://github.com/hrsh7th/nvim-cmp',
-  'https://github.com/HakonHarnes/img-clip.nvim',
-  'https://github.com/folke/snacks.nvim', -- for modern input UI
 })
 
 -- Config customizations
