@@ -1,0 +1,13 @@
+diff --git a/lua/codecompanion/acp/init.lua b/lua/codecompanion/acp/init.lua
+index fa8a4a27..b3ae2bb9 100644
+--- a/lua/codecompanion/acp/init.lua
++++ b/lua/codecompanion/acp/init.lua
+@@ -550,7 +550,7 @@ function Connection:send_rpc_request(method, params)
+   end
+ 
+   -- Async path: yield and let store_rpc_response resume us
+-  if coroutine.running() then
++  if coroutine.isyieldable() then
+     return async.wait(function(callback)
+       self._pending_callbacks[id] = callback
+     end)

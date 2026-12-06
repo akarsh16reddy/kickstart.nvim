@@ -384,7 +384,7 @@ do
     spec = {
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
-      { '<leader>a', group = 'Avante', mode = { 'n', 'v' } },
+      { '<leader>a', group = 'CodeCompanion', mode = { 'n', 'v' } },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
@@ -1194,6 +1194,39 @@ vim.api.nvim_set_hl(0, 'ScrollViewHover', { bg = '#596578' })
 vim.pack.add({gh "AckslD/nvim-neoclip.lua" })
 require('neoclip').setup()
 
+-- CodeCompanion reuses the ChatGPT session from `codex login` through codex-acp.
+-- Keep v19.27.0 pinned while it needs patches/codecompanion-acp-resume.patch.
+--
+-- I also saved the [resume patch](/home/akarsh/.config/nvim/patches/codecompanion-acp-resume.patch) and verified that it recreates the fix on a clean checkout. If you reinstall CodeCompanion, reapply it before starting Neovim:
+--
+-- ```sh
+-- git -C ~/.local/share/nvim/site/pack/core/opt/codecompanion.nvim \
+--   apply ~/.config/nvim/patches/codecompanion-acp-resume.patch
+-- ```
+vim.pack.add {
+  { src = 'https://www.github.com/olimorris/codecompanion.nvim', version = '6794c8bcbe9e8614588749cafb5de29d7fa57c3b' },
+}
+require('codecompanion').setup {
+  adapters = {
+    acp = {
+      codex = function()
+        return require('codecompanion.adapters').extend('codex', {
+          defaults = { auth_method = 'chat-gpt' },
+          env = {
+            OPENAI_API_KEY = function() return '' end,
+            CODEX_API_KEY = function() return '' end,
+          },
+        })
+      end,
+    },
+  },
+  interactions = {
+    chat = { adapter = 'codex' },
+  },
+}
+vim.keymap.set({ 'n', 'x' }, '<leader>at', '<cmd>CodeCompanionChat Toggle<CR>', { desc = 'Toggle Codex chat' })
+vim.keymap.set('x', '<leader>ac', '<cmd>CodeCompanionChat Add<CR>', { desc = 'Add selection to Codex chat' })
+
 -- Avante Cheat Sheet
 -- | Action | Shortcut |
 -- |---|---|
@@ -1212,65 +1245,65 @@ require('neoclip').setup()
 -- | Stop the current request | `Space a g` in normal mode or in the prompt, or `:AvanteStop` |
 
 -- avante
-vim.api.nvim_create_autocmd(
-  'PackChanged',
-  {
-    callback = function(ev)
-      local name, kind = ev.data.spec.name, ev.data.kind
-      if name == 'avante.nvim' and (kind == 'install' or kind == 'update') then
-        -- compile avante rust libraries yourself
-        vim.system({ 'make' }, { cwd = ev.data.path }):wait()
-        -- or restart neovim and call `:AvanteBuild` to download prebuilt libraries
-      end
-    end
-  }
-)
-
-vim.pack.add({
-  {
-    src='https://github.com/avante-corp/avante.nvim',
-    version='v0.5.0'  -- use the latest tagged releases x-release-please-version
-  },
-
-  -- Deps
-  'https://github.com/MunifTanjim/nui.nvim',
-  'https://github.com/ColinKennedy/mega.logging',
-  'https://github.com/ColinKennedy/mega.cmdparse',
-})
-
--- Config customizations
-require("avante").setup({
-  provider = "codex",
-  acp_providers = {
-    codex = {
-      env = {
-        INITIAL_AGENT_MODE = "read-only", -- Ask for approval before writing files.
-      },
-    },
-  },
-  mappings = {
-    stop = "<leader>ag",
-    submit = {
-      insert = "<CR>",
-    },
-  },
-  behaviour = {
-    enable_fastapply = false,
-    auto_suggestions = false,
-    auto_approve_tool_permissions = false,
-    confirmation_ui_style = "popup",
-    show_token_usage = true,
-    auto_add_current_file = false
-  },
-})
-
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'AvanteInput',
-  callback = function(event)
-    vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
-    vim.keymap.set('i', '<leader>ag', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
-  end,
-})
-
--- views can only be fully collapsed with the global statusline
-vim.opt.laststatus = 3
+-- vim.api.nvim_create_autocmd(
+--   'PackChanged',
+--   {
+--     callback = function(ev)
+--       local name, kind = ev.data.spec.name, ev.data.kind
+--       if name == 'avante.nvim' and (kind == 'install' or kind == 'update') then
+--         -- compile avante rust libraries yourself
+--         vim.system({ 'make' }, { cwd = ev.data.path }):wait()
+--         -- or restart neovim and call `:AvanteBuild` to download prebuilt libraries
+--       end
+--     end
+--   }
+-- )
+--
+-- vim.pack.add({
+--   {
+--     src='https://github.com/avante-corp/avante.nvim',
+--     version='v0.5.0'  -- use the latest tagged releases x-release-please-version
+--   },
+--
+--   -- Deps
+--   'https://github.com/MunifTanjim/nui.nvim',
+--   'https://github.com/ColinKennedy/mega.logging',
+--   'https://github.com/ColinKennedy/mega.cmdparse',
+-- })
+--
+-- -- Config customizations
+-- require("avante").setup({
+--   provider = "codex",
+--   acp_providers = {
+--     codex = {
+--       env = {
+--         INITIAL_AGENT_MODE = "read-only", -- Ask for approval before writing files.
+--       },
+--     },
+--   },
+--   mappings = {
+--     stop = "<leader>ag",
+--     submit = {
+--       insert = "<CR>",
+--     },
+--   },
+--   behaviour = {
+--     enable_fastapply = false,
+--     auto_suggestions = false,
+--     auto_approve_tool_permissions = false,
+--     confirmation_ui_style = "popup",
+--     show_token_usage = true,
+--     auto_add_current_file = false
+--   },
+-- })
+--
+-- vim.api.nvim_create_autocmd('FileType', {
+--   pattern = 'AvanteInput',
+--   callback = function(event)
+--     vim.keymap.set('i', '<S-CR>', '<CR>', { buffer = event.buf, desc = 'Insert newline in Avante prompt' })
+--     vim.keymap.set('i', '<leader>ag', '<Cmd>AvanteStop<CR>', { buffer = event.buf, desc = 'Stop Avante generation' })
+--   end,
+-- })
+--
+-- -- views can only be fully collapsed with the global statusline
+-- vim.opt.laststatus = 3
