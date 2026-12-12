@@ -15,6 +15,9 @@ vim.pack.add {
 vim.keymap.set('n', '<leader>e', '<Cmd>Neotree reveal toggle left<CR>', { desc = '[E]xplorer' })
 
 require('neo-tree').setup {
+  source_selector = {
+    winbar = true,
+  },
   window = {
     mappings = {
       ['l'] = 'open',
