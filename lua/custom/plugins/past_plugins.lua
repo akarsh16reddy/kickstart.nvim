@@ -389,3 +389,17 @@
 --
 -- -- views can only be fully collapsed with the global statusline
 -- vim.opt.laststatus = 3
+--
+-- diffview nvim
+-- vim.pack.add { 'https://github.com/sindrets/diffview.nvim' }
+-- require('diffview').setup {}
+-- Diffview keymaps
+-- vim.keymap.set('n', '<leader>gd', function()
+--   if require('diffview.lib').get_current_view() then
+--     vim.cmd.DiffviewClose()
+--   else
+--     vim.cmd.DiffviewOpen()
+--   end
+-- end, { desc = 'Toggle Git [D]iffview' })
+-- vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<cr>', { desc = 'Git [H]istory (Current File)' })
+--

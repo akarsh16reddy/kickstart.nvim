@@ -1074,10 +1074,8 @@ vim.keymap.set('n', 'k', 'gk')
 vim.g.netrw_keepdir = 0
 
 -- ============================================================
--- GITUI & DIFFVIEW SETUP
+-- GITUI
 -- ============================================================
-vim.pack.add { 'https://github.com/sindrets/diffview.nvim' }
-require('diffview').setup {}
 
 local function open_gitui(cwd)
   if vim.fn.executable 'gitui' == 0 then
@@ -1119,18 +1117,6 @@ end, { desc = 'GitUI (Git Root)' })
 vim.keymap.set('n', '<leader>gG', function()
   open_gitui(vim.fn.getcwd())
 end, { desc = 'GitUI (Current Directory)' })
-
--- Diffview keymaps
-vim.keymap.set('n', '<leader>gd', function()
-  if require('diffview.lib').get_current_view() then
-    vim.cmd.DiffviewClose()
-  else
-    vim.cmd.DiffviewOpen()
-  end
-end, { desc = 'Toggle Git [D]iffview' })
-vim.keymap.set('n', '<leader>gh', '<cmd>DiffviewFileHistory %<cr>', { desc = 'Git [H]istory (Current File)' })
-
-
 
 vim.pack.add({
     -- 'https://github.com/nvim-mini/mini.icons',        -- if you use standalone mini plugins
