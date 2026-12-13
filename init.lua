@@ -324,6 +324,13 @@ end
 ---@return string
 local function gh(repo) return 'https://github.com/' .. repo end
 
+-- Resize splits directionally.
+vim.pack.add { { src = gh 'smart-splits-nvim/smart-splits.nvim', version = vim.version.range '3.*' } }
+vim.keymap.set('n', '<A-h>', '<cmd>SmartResizeLeft<CR>', { desc = 'Move split divider left' })
+vim.keymap.set('n', '<A-j>', '<cmd>SmartResizeDown<CR>', { desc = 'Move split divider down' })
+vim.keymap.set('n', '<A-k>', '<cmd>SmartResizeUp<CR>', { desc = 'Move split divider up' })
+vim.keymap.set('n', '<A-l>', '<cmd>SmartResizeRight<CR>', { desc = 'Move split divider right' })
+
 -- ============================================================
 -- SECTION 4: UI / CORE UX PLUGINS
 -- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
