@@ -1189,6 +1189,7 @@ vim.api.nvim_set_hl(0, "IlluminatedWordWrite", {
 
 -- nvim scrollview
 vim.pack.add { gh 'dstein64/nvim-scrollview' }
+require('scrollview.contrib.gitsigns').setup()
 vim.api.nvim_set_hl(0, 'ScrollView', { bg = '#3b4252' })
 vim.api.nvim_set_hl(0, 'ScrollViewHover', { bg = '#596578' })
 
@@ -1278,3 +1279,4 @@ vim.keymap.set({ 'n', 'x' }, '<leader>ap', '<cmd>CodeCompanionActions<CR>', { de
 vim.pack.add { gh 'romgrk/barbar.nvim' }
 vim.keymap.set('n', '<leader><leader>', '<cmd>BufferPick<CR>', { desc = 'Jump to buffer' })
 vim.keymap.set('n', '<leader>x', '<cmd>BufferClose<CR>', { desc = 'Close buffer' })
+vim.keymap.set('n', '<leader>X', '<cmd>BufferClose!<CR>', { desc = 'Force close buffer' })
