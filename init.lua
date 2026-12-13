@@ -326,6 +326,12 @@ local function gh(repo) return 'https://github.com/' .. repo end
 
 -- Resize splits directionally.
 vim.pack.add { { src = gh 'smart-splits-nvim/smart-splits.nvim', version = vim.version.range '3.*' } }
+require('smart-splits').setup {
+  resize = {
+    amount = 5,
+    ignored_events = { 'BufEnter', 'WinEnter' },
+  },
+}
 vim.keymap.set('n', '<A-h>', '<cmd>SmartResizeLeft<CR>', { desc = 'Move split divider left' })
 vim.keymap.set('n', '<A-j>', '<cmd>SmartResizeDown<CR>', { desc = 'Move split divider down' })
 vim.keymap.set('n', '<A-k>', '<cmd>SmartResizeUp<CR>', { desc = 'Move split divider up' })
