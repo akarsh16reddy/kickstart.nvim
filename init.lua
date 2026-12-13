@@ -446,6 +446,11 @@ do
     dark_style_background = "transparent", -- default | dark | transparent | #RRGGBB
     light_style_background = "transparent",
     hl_styles = { sidebars = "transparent" },
+    on_highlights = function(highlights, colors)
+      highlights.WinSeparator = { fg = colors.grey_medium }
+      highlights.VertSplit = { fg = colors.grey_medium }
+      highlights.NeoTreeWinSeparator = { fg = colors.grey_medium, bg = colors.bg_sidebar }
+    end,
   })
   -- require("one_monokai").setup({
   --   transparent = true,
