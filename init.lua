@@ -578,12 +578,12 @@ do
   vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
   vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
   vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
-  vim.keymap.set('n', '<leader><leader>', function()
+  vim.keymap.set('n', '<leader>sb', function()
     builtin.buffers {
       initial_mode = 'normal',
       sort_mru = true
     }
-  end, { desc = '[ ] Find existing buffers' })
+  end, { desc = '[S]earch [B]uffers' })
 
   -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
   -- If you later switch picker plugins, this is where to update these mappings.
@@ -1276,3 +1276,5 @@ vim.keymap.set({ 'n', 'x' }, '<leader>ap', '<cmd>CodeCompanionActions<CR>', { de
 
 -- barbar nvim
 vim.pack.add { gh 'romgrk/barbar.nvim' }
+vim.keymap.set('n', '<leader><leader>', '<cmd>BufferPick<CR>', { desc = 'Jump to buffer' })
+vim.keymap.set('n', '<leader>x', '<cmd>BufferClose<CR>', { desc = 'Close buffer' })
