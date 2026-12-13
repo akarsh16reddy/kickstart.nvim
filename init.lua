@@ -1274,3 +1274,5 @@ vim.keymap.set({ 'n', 'x' }, '<leader>ar', '<cmd>CodeCompanionCodeReview<CR>', {
 vim.keymap.set({ 'n', 'x' }, '<leader>af', '<cmd>CodeCompanionChat Changes<CR>', { desc = 'List files changed by AI' })
 vim.keymap.set({ 'n', 'x' }, '<leader>ap', '<cmd>CodeCompanionActions<CR>', { desc = 'Open CodeCompanion action palette' })
 
+-- barbar nvim
+vim.pack.add { gh 'romgrk/barbar.nvim' }
