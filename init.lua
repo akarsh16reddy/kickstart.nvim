@@ -444,7 +444,8 @@ do
   vim.pack.add { gh 'polirritmico/monokai-nightasty.nvim' }
   require("monokai-nightasty").setup({
     dark_style_background = "transparent", -- default | dark | transparent | #RRGGBB
-    light_style_background = "transparent"
+    light_style_background = "transparent",
+    hl_styles = { sidebars = "transparent" },
   })
   -- require("one_monokai").setup({
   --   transparent = true,
